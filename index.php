@@ -1,5 +1,5 @@
 <?php
-require_once 'classes/Laundry.php';
+require_once 'Laundry.php';
 session_start();
 
 if (!isset($_SESSION['laundry'])) {
@@ -9,9 +9,9 @@ $laundry = $_SESSION['laundry'];
 
 // Daftar layanan yang tersedia
 $daftarLayanan = [
-    "KS" => new Layanan("Cuci Kering", 5000, 3),
-    "CS" => new Layanan("Cuci + Setrika", 7000, 3),
-    "SO" => new Layanan("Setrika Saja", 4000, 2),
+    "KS" => new Layanan("KS", "Cuci Kering", 5000, 3),
+    "CS" => new Layanan("CS", "Cuci + Setrika", 7000, 3),
+    "SO" => new Layanan("SO", "Setrika Saja", 4000, 2),
 ];
 
 $errors = [];
