@@ -7,41 +7,29 @@ if (!isset($_SESSION['laundry'])) {
 }
 $laundry = $_SESSION['laundry'];
 
-// Daftar layanan yang tersedia
-$daftarLayanan = [
-    "KS" => new Layanan("KS", "Cuci Kering", 5000, 3),
-    "CS" => new Layanan("CS", "Cuci + Setrika", 7000, 3),
-    "SO" => new Layanan("SO", "Setrika Saja", 4000, 2),
-];
-
 $errors = [];
 $pesan = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $aksi = $_POST['aksi'];
+    $aksi = $_POST['aksi'] ?? '';
 
     switch ($aksi) {
         case "tambah":
-            $nama = $_POST['nama'];
-            $berat = $_POST['berat'];
-            $kode = $_POST['layanan'];
-
-            $errors = $laundry->validasi($nama, $berat);
-
-            if (!isset($daftarLayanan[$kode])) {
-                $errors[] = "Pilih jenis layanan.";
-            }
-
-            if (empty($errors)) {
-                $pesanan = new Pesanan($nama, $daftarLayanan[$kode], (float)$berat);
-                $laundry->tambahPesanan($pesanan);
-                $pesan = "Pesanan atas nama $nama berhasil disimpan.";
+            $hasil = $laundry->tambahPesanan(
+                $_POST['nama'] ?? '',
+                $_POST['layanan'] ?? '',
+                (float)($_POST['berat'] ?? 0),
+                isset($_POST['ekspres'])
+            );
+            if ($hasil === '') {
+                $pesan = "Pesanan atas nama " . htmlspecialchars(trim($_POST['nama'])) . " berhasil disimpan.";
+            } else {
+                $errors[] = $hasil;
             }
             break;
 
         case "status":
-            $daftar = $laundry->getDaftarPesanan();
-            $daftar[(int)$_POST['index']]->ubahStatus();
+            $pesan = $laundry->majuStatus((int)($_POST['id'] ?? 0));
             break;
     }
 }
@@ -63,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <?php foreach ($errors as $e): ?>
-        <div class="alert alert-danger"><?= $e ?></div>
+        <div class="alert alert-danger"><?= htmlspecialchars($e) ?></div>
     <?php endforeach; ?>
 
     <div class="row g-4">
@@ -76,65 +64,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         <label class="form-label">Nama pelanggan</label>
                         <input type="text" name="nama" class="form-control"
-                       value="<?= htmlspecialchars($_POST['nama'] ?? '') ?>">
+                               value="<?= htmlspecialchars($_POST['nama'] ?? '') ?>">
 
-                <label class="form-label mt-3">Berat (kg)</label>
-                <input type="number" step="0.1" name="berat" class="form-control">
+                        <label class="form-label mt-3">Berat (kg)</label>
+                        <input type="number" step="0.1" name="berat" class="form-control">
 
-                <label class="form-label mt-3">Jenis layanan</label>
-                <select name="layanan" class="form-select">
-                    <option value="">-- Pilih layanan --</option>
-                    <?php foreach ($daftarLayanan as $kode => $l): ?>
-                        <option value="<?= $kode ?>">
-                            <?= $l->getNama() ?> (Rp <?= number_format($l->getHargaPerKg(), 0, ',', '.') ?>/kg)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                        <label class="form-label mt-3">Jenis layanan</label>
+                        <select name="layanan" class="form-select">
+                            <option value="">-- Pilih layanan --</option>
+                            <?php foreach ($laundry->getLayanan() as $l): ?>
+                                <option value="<?= $l->getKode() ?>">
+                                    <?= $l->getNama() ?> (Rp <?= Laundry::rupiah($l->getHargaPerKg()) ?>/kg)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
 
-                <button type="submit" class="btn btn-primary mt-3 w-100">Simpan pesanan</button>
-            </form>
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" type="checkbox" name="ekspres" id="ekspres">
+                            <label class="form-check-label" for="ekspres">Ekspres</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mt-3 w-100">Simpan pesanan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">Daftar pesanan</div>
+                <div class="card-body">
+                    <table class="table table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>Pelanggan</th>
+                                <th>Layanan</th>
+                                <th>Berat</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($laundry->getPesanan() as $p):
+                                $h = $laundry->hitungTotal($p);
+                                $total = $h['dasar'] + $h['ekspres'] - $h['diskon'];
+                            ?>
+                            <tr>
+                                <td><?= htmlspecialchars($p->getNama()) ?></td>
+                                <td><?= $p->getLayanan()->getNama() ?></td>
+                                <td><?= $p->getBerat() ?> kg</td>
+                                <td>Rp <?= Laundry::rupiah($total) ?></td>
+                                <td><?= $p->getStatus() ?></td>
+                                <td>
+                                    <form method="post">
+                                        <input type="hidden" name="aksi" value="status">
+                                        <input type="hidden" name="id" value="<?= $p->getId() ?>">
+                                        <button class="btn btn-sm btn-success">Ubah status</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">Daftar pesanan</div>
-            <div class="card-body">
-                <table class="table table-bordered align-middle">
-                    <thead>
-                        <tr>
-                            <th>Pelanggan</th>
-                            <th>Layanan</th>
-                            <th>Berat</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($laundry->getPesanan() as $i => $p): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($p->getNama()) ?></td>
-                            <td><?= $p->getLayanan()->getNama() ?></td>
-                            <td><?= $p->getBerat() ?> kg</td>
-                            <td>Rp <?= number_format($p->hitungTotal(), 0, ',', '.') ?></td>
-                            <td><?= $p->getStatus() ?></td>
-                            <td>
-                                <form method="post">
-                                    <input type="hidden" name="aksi" value="status">
-                                    <input type="hidden" name="index" value="<?= $i ?>">
-                                    <button class="btn btn-sm btn-success">Ubah status</button>
-                                </form>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
 </div>
 </body>
 </html>
