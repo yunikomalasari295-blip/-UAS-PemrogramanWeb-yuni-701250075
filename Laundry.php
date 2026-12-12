@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/Layanan.php';
+require_once __DIR__ . '/Pesanan.php';
 class Laundry
 {
     private array $daftarLayanan = [];
