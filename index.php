@@ -75,4 +75,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="hidden" name="aksi" value="tambah">
 
                         <label class="form-label">Nama pelanggan</label>
-                        <input type="text" name="nama"
+                        <input type="text" name="nama" class="form-control"
+                       value="<?= htmlspecialchars($_POST['nama'] ?? '') ?>">
+
+                <label class="form-label mt-3">Berat (kg)</label>
+                <input type="number" step="0.1" name="berat" class="form-control">
+
+                <label class="form-label mt-3">Jenis layanan</label>
+                <select name="layanan" class="form-select">
+                    <option value="">-- Pilih layanan --</option>
+                    <?php foreach ($daftarLayanan as $kode => $l): ?>
+                        <option value="<?= $kode ?>">
+                            <?= $l->getNama() ?> (Rp <?= number_format($l->getHarga(), 0, ',', '.') ?>/kg)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+
+                <button type="submit" class="btn btn-primary mt-3 w-100">Simpan pesanan</button>
+            </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Daftar pesanan</div>
+            <div class="card-body">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Pelanggan</th>
+                            <th>Layanan</th>
+                            <th>Berat</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($laundry->getDaftarPesanan() as $i => $p): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($p->getNama()) ?></td>
+                            <td><?= $p->getLayanan()->getNama() ?></td>
+                            <td><?= $p->getBerat() ?> kg</td>
+                            <td>Rp <?= number_format($p->hitungTotal(), 0, ',', '.') ?></td>
+                            <td><?= $p->getStatus() ?></td>
+                            <td>
+                                <form method="post">
+                                    <input type="hidden" name="aksi" value="status">
+                                    <input type="hidden" name="index" value="<?= $i ?>">
+                                    <button class="btn btn-sm btn-success">Ubah status</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>
