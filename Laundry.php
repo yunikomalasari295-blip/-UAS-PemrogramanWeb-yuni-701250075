@@ -152,4 +152,18 @@ class Laundry
     {
         return number_format($angka, 0, ',', '.');
     }
+
+    public function validasi(string $nama, $berat): array
+    {
+        $errors = [];
+
+        if (trim($nama) === '') {
+            $errors[] = "Nama pelanggan wajib diisi.";
+        }
+        if (!is_numeric($berat) || (float)$berat <= 0) {
+            $errors[] = "Berat harus berupa angka lebih dari 0.";
+        }
+
+        return $errors;
+    }
 }
