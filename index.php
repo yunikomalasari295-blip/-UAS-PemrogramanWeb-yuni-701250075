@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($laundry->getDaftarPesanan() as $i => $p): ?>
+                        <?php foreach ($laundry->getPesanan() as $i => $p): ?>
                         <tr>
                             <td><?= htmlspecialchars($p->getNama()) ?></td>
                             <td><?= $p->getLayanan()->getNama() ?></td>
