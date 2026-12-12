@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <option value="">-- Pilih layanan --</option>
                     <?php foreach ($daftarLayanan as $kode => $l): ?>
                         <option value="<?= $kode ?>">
-                            <?= $l->getNama() ?> (Rp <?= number_format($l->getHarga(), 0, ',', '.') ?>/kg)
+                            <?= $l->getNama() ?> (Rp <?= number_format($l->getHargaPerKg(), 0, ',', '.') ?>/kg)
                         </option>
                     <?php endforeach; ?>
                 </select>
